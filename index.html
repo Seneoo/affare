@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071229">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cpath d=%27M5 19 31 5l28 15-27 16Z%27 fill=%27%238ed0ea%27 stroke=%27%23dfc08d%27 stroke-width=%272%27/%3E%3Cpath d=%27M5 19 32 36v24L5 44Z%27 fill=%27%233e8fb8%27 stroke=%27%23dfc08d%27 stroke-width=%272%27/%3E%3Cpath d=%27M32 36 59 20v24L32 60Z%27 fill=%27%231d4966%27 stroke=%27%23dfc08d%27 stroke-width=%272%27/%3E%3Crect x=%2714%27 y=%2731%27 width=%2716%27 height=%2719%27 rx=%272%27 fill=%27%23fbf7ec%27 stroke=%27%2314263b%27 stroke-width=%272%27/%3E%3Ctext x=%2722%27 y=%2746%27 text-anchor=%27middle%27 font-size=%2715%27 font-weight=%27900%27 fill=%27%23101319%27%3E%3F%3C/text%3E%3Cpath d=%27M43 22q-5 8 1 11t-2 9%27 fill=%27none%27 stroke=%27%23e6ca8c%27 stroke-width=%272.5%27/%3E%3Ccircle cx=%2742%27 cy=%2747%27 r=%277%27 fill=%27%23d91e23%27 stroke=%27%23ffaaa0%27/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23071229%27/%3E%3Cpath d=%27M5 19 31 5l28 15-27 16Z%27 fill=%27%238ed0ea%27 stroke=%27%23dfc08d%27 stroke-width=%272%27/%3E%3Cpath d=%27M5 19 32 36v24L5 44Z%27 fill=%27%233e8fb8%27 stroke=%27%23dfc08d%27 stroke-width=%272%27/%3E%3Cpath d=%27M32 36 59 20v24L32 60Z%27 fill=%27%231d4966%27 stroke=%27%23dfc08d%27 stroke-width=%272%27/%3E%3Crect x=%2714%27 y=%2731%27 width=%2716%27 height=%2719%27 rx=%272%27 fill=%27%23fbf7ec%27 stroke=%27%2314263b%27 stroke-width=%272%27/%3E%3Ctext x=%2722%27 y=%2746%27 text-anchor=%27middle%27 font-size=%2715%27 font-weight=%27900%27 fill=%27%23101319%27%3E%3F%3C/text%3E%3Cpath d=%27M43 22q-5 8 1 11t-2 9%27 fill=%27none%27 stroke=%27%23e6ca8c%27 stroke-width=%272.5%27/%3E%3Ccircle cx=%2742%27 cy=%2747%27 r=%277%27 fill=%27%23d91e23%27 stroke=%27%23ffaaa0%27/%3E%3C/svg%3E">
+  <meta name="description" content="Il Tuo Affare, un gioco di pacchi, intuizione e suspense. Versione interattiva indipendente.">
+  <title>Il Tuo Affare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:wght@700;800;900&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="studioBackdropCanvas" aria-hidden="true"></canvas>
+  <canvas id="textureCache" width="128" height="128" aria-hidden="true"></canvas>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <nav class="navbar" aria-label="Navigazione principale">
+    <button class="brand-button" id="brandHome" aria-label="Torna al menu"><span id="navLogo"></span></button>
+    <div class="nav-game-state hidden" id="navGameState">
+      <span class="round-pill" id="roundLabel">TURNO 1</span>
+      <span class="simulation-pill hidden" id="simulationBadge">SIMULAZIONE</span>
+      <span class="remaining-label" id="remainingLabel">19 pacchi chiusi</span>
+    </div>
+    <div class="nav-controls">
+      <button class="history-tab" id="historyBtn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span data-i18n="history">Offerte precedenti</span><b id="historyCount">0</b>
+      </button>
+      <button class="nav-icon music-toggle" id="musicToggle" aria-label="Musica attiva" title="Musica" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="music-slash" d="M4 4 21 21"/></svg>
+      </button>
+      <div class="volume-control" aria-label="Controllo volume">
+        <button class="nav-icon" id="muteBtn" aria-label="Muto" title="Muto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="speaker-wave" d="M16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg></button>
+        <input id="navVolume" type="range" min="0" max="100" value="48" aria-label="Volume generale">
+      </div>
+      <button class="nav-icon audio-popover-button" id="audioPopoverBtn" type="button" aria-label="Volume" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg></button>
+      <div class="mobile-audio-popover hidden" id="mobileAudioPopover"><label for="mobileVolume" data-i18n="generalVolume">Volume generale</label><input id="mobileVolume" type="range" min="0" max="100" value="48"><button id="mobileMuteBtn" class="small-action" data-i18n="mute">Muto</button></div>
+      <button id="langToggle" class="lang-flip-btn" aria-label="Cambia lingua" title="Cambia lingua">
+        <span class="lang-flip-inner" id="langFlipInner"><span class="lang-face lang-face-it" id="langFaceIt"></span><span class="lang-face lang-face-en" id="langFaceEn"></span></span>
+        <span class="lang-code" id="langCode">IT</span>
+      </button>
+      <button class="nav-icon home-nav-button hidden" id="homeNavBtn" type="button" aria-label="Torna alla Home" title="Torna alla Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg></button>
+    </div>
+  </nav>
+  <div id="studioStageRig" class="studio-stage-rig">
+  <div class="studio-vignette" aria-hidden="true"></div>
+
+  <div class="studio-world" aria-hidden="true">
+    <div class="light-truss"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="wall-architecture">
+      <div class="wall-pattern"></div>
+      <div class="top-frieze frieze-left"></div>
+      <div class="top-frieze frieze-right"></div>
+      <div class="acoustic-slats"></div>
+      <div class="velvet-drape"></div>
+      <div class="drape-arch"></div>
+      <div class="wood-pillar pillar-left"></div>
+      <div class="wood-pillar pillar-right"></div>
+    </div>
+    <div class="studio-floor"></div>
+  </div>
+
+
+
+  <main id="appMain">
+    <section class="screen home-screen active" id="homeScreen">
+      <div class="hero-logo-wrap" id="homeLogo"></div>
+      <div class="home-stage">
+        <div class="home-spotlight"></div><div class="pedestal-ring"></div><div class="pedestal-shadow"></div>
+        <div class="home-box-scene">
+          <div class="box3d home-box" id="homeBox" aria-hidden="true">
+            <div class="box3d-back"></div><div class="box3d-left"></div><div class="box3d-right"></div><div class="box3d-bottom"></div><div class="box3d-interior"></div>
+            <div class="box3d-front"><div class="home-box-label"><b>?</b></div></div>
+            <div class="box3d-flap flap-back"><span></span></div><div class="box3d-flap flap-front"><span></span></div><div class="box3d-flap flap-left"><span></span></div><div class="box3d-flap flap-right"><span></span></div>
+            <svg class="home-twine" viewBox="0 0 64 180" aria-hidden="true"><path d="M39 0 C30 18 48 22 37 42 S47 65 36 86 S46 108 34 128 S40 153 31 180"/><path d="M36 82 Q19 89 26 104 Q38 118 48 103 Q54 89 36 82"/></svg><div class="box3d-seal" aria-hidden="true"></div><div class="box3d-light"></div><div class="box3d-sparks" id="homeSparks"></div>
+          </div>
+        <div class="home-menu" id="homeMenu">
+          <button class="hardware-button play-button" id="playBtn"><span class="button-icon" data-icon="play"></span><span data-i18n="play">Gioca</span></button>
+          <button class="hardware-button settings-button" id="settingsBtn"><span class="button-icon" data-icon="settings"></span><span data-i18n="settings">Impostazioni</span></button>
+          <button class="hardware-button credits-button" id="creditsBtn"><span class="button-icon" data-icon="star"></span><span data-i18n="credits">Crediti</span></button>
+        </div>
+        </div>
+
+      </div>
+      <div class="donation-dock" id="donationDock">
+        <a class="revolut-link" id="revolutLink" href="https://revolut.me/caldarola08" target="_blank" rel="noopener noreferrer" aria-label="Offrimi un caffè su Revolut, caldarola08">
+          <span class="revolut-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h11a4 4 0 0 1 0 8h-3l4 7h-3.8l-3.9-7H9.4v7H6V4Zm3.4 3.2v2.6h7a1.3 1.3 0 0 0 0-2.6h-7Z"/><path d="M18.5 2.8h2.3v2.3h-2.3z"/></svg></span>
+          <span data-i18n="revolutPill">Offrimi un caffè · Revolut</span>
+        </a>
+      </div>
+      <button class="help-button" id="helpBtn" aria-label="Regolamento">?</button>
+    </section>
+
+    <section class="screen panel-screen" id="settingsScreen">
+      <div class="studio-panel settings-panel">
+        <p class="eyebrow" data-i18n="studioControls">CONTROLLO STUDIO</p><h1 data-i18n="settings">Impostazioni</h1>
+        <div class="setting-row"><div><h2 data-i18n="generalVolume">Volume generale</h2><p data-i18n="volumeHint">Regola il volume dello studio.</p></div><div class="setting-volume"><input type="range" id="settingsVolume" min="0" max="100" value="48"><output id="volumeOutput">48%</output><button class="small-action" id="settingsMute" data-i18n="mute">Muto</button></div></div>
+        <div class="setting-row"><div><h2 data-i18n="backgroundMusic">Musica di sottofondo</h2><p data-i18n="musicHint">Attiva o disattiva soltanto la musica.</p></div><button class="gold-action" id="settingsMusic">Musica attiva</button></div>
+        <div class="setting-row"><div><h2 data-i18n="musicLevelLabel">Livello musica</h2><p data-i18n="musicLevelHint">Regola separatamente la colonna sonora.</p></div><div class="setting-volume"><input type="range" id="musicLevelRange" min="0" max="100" value="100"><output id="musicLevelOutput">100%</output></div></div>
+        <div class="setting-row"><div><h2 data-i18n="effectsLevelLabel">Effetti e suspense</h2><p data-i18n="effectsLevelHint">Regola suoni, squilli e suspense.</p></div><div class="setting-volume"><input type="range" id="effectsLevelRange" min="0" max="100" value="65"><output id="effectsLevelOutput">65%</output></div></div>
+        <div class="setting-row"><div><h2 data-i18n="voiceLabel">Voci del conduttore</h2><p data-i18n="voiceHint">Attiva o disattiva i suoni vocali sintetizzati.</p></div><button class="gold-action" id="voiceToggle" data-i18n="voiceOn">Voci attive</button></div>
+        <div class="setting-row"><div><h2 data-i18n="screenSize">Schermo</h2><p data-i18n="screenHint">Attiva la modalità a schermo intero.</p></div><button class="gold-action" id="fullscreenBtn" data-i18n="fullscreen">Schermo intero</button></div>
+        <div class="setting-row language-row"><div><h2 data-i18n="language">Lingua</h2><p data-i18n="languageHint">La lingua cambia senza interrompere la partita.</p></div><div class="language-cards"><button class="language-card" data-lang="it"><span class="flag-large" id="settingsFlagIt"></span><b>Italiano</b></button><button class="language-card" data-lang="en"><span class="flag-large" id="settingsFlagEn"></span><b>English</b></button></div></div>
+        <button class="back-button" data-back-home data-i18n="backMenu">Torna al menu</button>
+      </div>
+    </section>
+
+    <section class="screen panel-screen" id="creditsScreen">
+      <div class="studio-panel credits-panel"><div class="credits-logo" id="creditsLogo"></div><p class="eyebrow" data-i18n="madeWithPassion">UN PROGETTO NATO DALLA PASSIONE</p><h1 data-i18n="credits">Crediti</h1><p class="credits-copy" id="creditsCopy"></p><div class="social-links">
+        <a href="https://github.com/Seneoo" target="_blank" rel="noopener noreferrer" aria-label="GitHub Seneoo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.75-1.32-3.75-1.32-.5-1.28-1.23-1.62-1.23-1.62-1-.68.08-.67.08-.67 1.1.08 1.68 1.13 1.68 1.13.98 1.67 2.56 1.19 3.19.91.1-.71.39-1.19.7-1.46-2.48-.28-5.09-1.24-5.09-5.53 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.06 1.15a10.6 10.6 0 0 1 5.57 0c2.12-1.45 3.06-1.15 3.06-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.3-2.61 5.24-5.1 5.52.4.35.75 1.03.75 2.08v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>Seneoo</a>
+        <a href="https://www.instagram.com/gius.cald/" target="_blank" rel="noopener noreferrer" aria-label="Instagram gius.cald"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2.1A2.9 2.9 0 0 0 4.1 7v10A2.9 2.9 0 0 0 7 19.9h10a2.9 2.9 0 0 0 2.9-2.9V7A2.9 2.9 0 0 0 17 4.1H7Zm5 3.1a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6Zm0 2.1a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4Zm5.1-3.5a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z"/></svg>gius.cald</a>
+      </div><button class="back-button" data-back-home data-i18n="backMenu">Torna al menu</button></div>
+    </section>
+
+    <section class="screen map-screen" id="mapScreen">
+      <header class="scene-heading"><p class="eyebrow" id="mapKicker">PRIMA SCELTA</p><h1 id="mapTitle">Scegli la tua regione sulla mappa</h1><p id="mapSubtitle">Tocca una regione. La mappa è costruita in rilievo.</p></header>
+      <div class="map-wall-frame"><div class="map-wall-glass"><div class="map-caulic-lines"></div><div id="mapContainer" class="map-container"></div><div id="mapTooltip" class="map-tooltip"></div></div><div class="map-frame-screws"><i></i><i></i><i></i><i></i></div></div>
+      <div class="scene-status" id="mapStatus">20 REGIONI DISPONIBILI</div>
+      <button class="scene-back-button" id="mapBackBtn" data-i18n="backMenu">Torna al menu</button>
+    </section>
+
+    <section class="screen number-screen" id="numberScreen">
+      <header class="scene-heading"><p class="eyebrow" data-i18n="numberKicker">SECONDA SCELTA</p><h1 data-i18n="numberTitle">Scegli il numero del tuo pacco</h1><p data-i18n="numberSubtitle">I pacchi sono ancora anonimi. Le regioni verranno assegnate dopo la scelta.</p></header>
+      <div class="number-orbit-wrap"><div class="number-orbit" id="numberOrbit"><div class="orbit-rail outer"></div><div class="orbit-rail inner"></div><div class="orbit-center"><span id="orbitSelected" aria-live="polite"></span><b data-i18n="chooseCenter">SCEGLI IL TUO PACCO</b><div id="beltMiniLogo"></div></div><div id="orbitItems" class="orbit-items"></div></div></div>
+      <div class="number-mobile-grid hidden" id="numberMobileGrid" aria-label="Seleziona un numero"></div>
+      <div class="carousel-controls"><button id="orbitPrev" aria-label="Ruota a sinistra">‹</button><span id="numberCount">20 PACCHI IN ATTESA</span><button id="orbitNext" aria-label="Ruota a destra">›</button></div>
+      <button class="scene-back-button" id="numberBackBtn" data-i18n="numberBack">Torna alla mappa</button>
+    </section>
+
+    <section class="screen game-screen" id="gameScreen">
+      <header class="game-topline"><div class="topline-left"><span class="round-pill" id="gameRound">TURNO 1</span><span id="gameSimulation" class="simulation-pill hidden">SIMULAZIONE</span></div><div class="game-topline-center" id="gameRemaining">19 pacchi chiusi</div><div class="topline-right"></div></header>
+      <section class="balcony" id="balcony"><div class="balcony-caption"><span data-i18n="benchTitle">BALCONATA DEI PACCHISTI</span><span id="benchCount">19 POSTAZIONI</span></div><div class="bench-grid" id="benchGrid"></div><div class="balcony-led"></div><div class="balcony-front"></div><div class="balcony-scroll-shade"></div></section>
+      <div class="game-layout">
+        <aside class="prize-column blue-column"><div class="column-heading" data-i18n="lowPrizes">PREMI BLU</div><div class="prize-list" id="bluePrizes"></div></aside>
+        <section class="center-stage">
+          <div class="host-row"><div class="host-avatar" id="hostAvatar"></div><div class="host-bubble" id="hostBubble">Benvenuto in studio. Scegli i pacchi da aprire.</div></div>
+          <div class="table-composition">
+            <div class="stool"><div class="stool-seat"></div><div class="stool-leg"></div><div class="stool-ring"></div></div>
+            <div class="round-table"><div class="table-shadow"></div><div class="table-pedestal"></div><div class="table-glass"><div class="table-wood-inlay"></div><div class="table-caustic"></div></div><div class="phone-wrap" id="phoneWrap"><svg class="doctor-phone" viewBox="0 0 260 190" aria-hidden="true">
+              <defs><linearGradient id="phoneBak" x2="0.2" y2="1"><stop stop-color="#555b67"/><stop offset=".25" stop-color="#252831"/><stop offset="1" stop-color="#050609"/></linearGradient><linearGradient id="phoneChrome" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".3" stop-color="#b5bfca"/><stop offset=".7" stop-color="#555d6a"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient><linearGradient id="handsetGloss" x2="0" y2="1"><stop stop-color="#6c7380"/><stop offset=".32" stop-color="#242831"/><stop offset="1" stop-color="#050609"/></linearGradient><radialGradient id="discFace"><stop stop-color="#eee6d4"/><stop offset=".85" stop-color="#aaa18d"/><stop offset="1" stop-color="#48423b"/></radialGradient></defs>
+              <ellipse cx="130" cy="170" rx="103" ry="13" fill="#02040b" opacity=".55"/>
+              <path class="phone-coil" d="M46 69 C22 60 17 80 37 85 C55 91 56 70 39 66 C20 60 17 95 39 99 C62 104 61 84 44 80 C24 74 25 111 49 116" fill="none" stroke="#0b0c11" stroke-width="4" stroke-linecap="round"/>
+              <path d="M38 116 Q29 126 36 146 Q43 160 66 164 L198 164 Q223 159 226 142 L221 117 Q213 101 193 102 L65 102 Q43 103 38 116Z" fill="url(#phoneBak)" stroke="#aeb7c2" stroke-width="2"/>
+              <path d="M47 117 Q55 103 75 105 L191 105 Q211 106 216 122 L220 137 Q135 122 42 140Z" fill="#5b606b" opacity=".65"/>
+              <path d="M58 127 Q130 108 202 127" fill="none" stroke="#e9edf3" stroke-opacity=".32" stroke-width="2"/>
+              <path d="M83 112 V92 Q83 84 91 84 H100 V111 M177 111 V93 Q177 85 185 85 H193 V113" fill="none" stroke="url(#phoneChrome)" stroke-width="7" stroke-linecap="round"/>
+              <g transform="translate(128 143) rotate(-8)"><ellipse rx="57" ry="22" fill="url(#phoneChrome)" stroke="#f7f8fa" stroke-width="1.5"/><ellipse rx="48" ry="17" fill="url(#discFace)" stroke="#626876" stroke-width="2"/><ellipse rx="26" ry="12" fill="#292d35" stroke="#e2d9c9" stroke-width="2"/>
+                <g fill="#0e1117" stroke="#f7ead2" stroke-width="2"><circle cx="-34" cy="-4" r="5"/><circle cx="-20" cy="-11" r="5"/><circle cx="-5" cy="-13" r="5"/><circle cx="10" cy="-12" r="5"/><circle cx="25" cy="-7" r="5"/><circle cx="37" cy="2" r="5"/><circle cx="26" cy="10" r="5"/><circle cx="10" cy="13" r="5"/><circle cx="-7" cy="12" r="5"/><circle cx="-23" cy="7" r="5"/></g><path d="M-42 -19 Q-32 -31 -20 -26" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><circle r="15" fill="#9a762e" stroke="#ffe49b" stroke-width="1.5"/><text id="phoneDiskLabel" y="3" text-anchor="middle" font-size="5.4" fill="#fff1bb" font-weight="900">DOTTORE</text></g>
+              <path d="M185 102 Q211 94 222 108" fill="none" stroke="#b6c1cb" stroke-width="4" stroke-linecap="round"/><circle class="phone-led" cx="207" cy="113" r="5" fill="#ff4a42" stroke="#ffd6ce" stroke-width="1.5"/>
+              <g id="phoneHandset" class="phone-handset"><path d="M44 74 Q45 57 59 49 L82 42 Q129 30 178 42 L200 50 Q215 57 216 75 L205 86 Q197 92 183 89 L167 85 Q155 79 157 67 Q129 57 102 67 Q104 80 91 86 L72 91 Q54 92 48 82Z" fill="url(#handsetGloss)" stroke="#c6d0dc" stroke-width="2.3"/><path d="M62 50 Q130 30 195 52" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="3" stroke-linecap="round"/><ellipse cx="58" cy="70" rx="16" ry="19" fill="url(#phoneChrome)" stroke="#3f4651" stroke-width="2"/><ellipse cx="203" cy="70" rx="16" ry="19" fill="url(#phoneChrome)" stroke="#3f4651" stroke-width="2"/><ellipse cx="58" cy="70" rx="9" ry="11" fill="#151922"/><ellipse cx="203" cy="70" rx="9" ry="11" fill="#151922"/></g>
+              <g class="phone-rings"><path d="M18 45 Q-2 70 18 98"/><path d="M8 33 Q-19 70 8 109"/><path d="M0 22 Q-28 70 0 120"/></g>
+            </svg><button id="phoneAnswer" class="phone-answer" aria-label="Rispondi alla chiamata"></button><span class="phone-caption" data-i18n="doctorPhone">DOTTORE</span></div>
+              <div class="player-dock"><div class="player-tag-label" data-i18n="yourParcel">IL TUO PACCO</div><div id="playerParcel" class="player-parcel-holder"></div><div class="player-region-tag" id="playerRegionTag"></div></div>
+              <div class="offer-plaque hidden" id="offerPlaque"><span data-i18n="doctorOffer">OFFERTA DEL DOTTORE</span><b id="offerPlaqueAmount">0 €</b></div>
+              <div class="table-edge"></div></div>
+          </div>
+          <div class="swap-bar hidden" id="swapBar"><span data-i18n="swapInstruction">Scegli un pacco sul bancone per scambiarlo</span><button id="rejectSwapBtn" data-i18n="rejectSwap">Rifiuta il cambio</button></div>
+          <div class="offer-actions hidden" id="offerActions">
+            <button class="offer-action reject-offer" id="rejectOffer"><b>×</b><span data-i18n="reject">Rifiuta</span></button>
+            <button class="offer-action accept-offer" id="acceptOffer"><b>✓</b><span data-i18n="accept">Accetta</span></button>
+            <button class="offer-action poll-offer" id="pollButton"><b>◉</b><span data-i18n="askContestants">Fai un sondaggio</span></button>
+          </div>
+          <div class="poll-panel hidden" id="pollPanel" aria-hidden="true"><section class="poll-card" role="dialog" aria-modal="true" aria-labelledby="pollDialogTitle"><button class="poll-close-x" id="pollCloseX" type="button" aria-label="Chiudi">×</button><div class="poll-header"><strong id="pollDialogTitle" data-i18n="pollTitle">IL PARERE DEI PACCHISTI</strong><span id="pollProgress">0 / 19</span></div><p class="poll-description" id="pollDescription"></p><div class="poll-dots" id="pollDots"></div><div class="poll-bar"><span id="pollNoBar"></span><span id="pollYesBar"></span></div><div class="poll-results"><div><b id="pollNoCount">0</b><span id="pollNoText">rifiuterebbero</span></div><div><b id="pollYesCount">0</b><span id="pollYesText">accetterebbero</span></div></div><button id="pollClose" class="small-action" data-i18n="backToOffer">Torna all’offerta</button></section></div>
+          <div class="game-instruction" id="gameInstruction">Scegli 6 pacchi da aprire.</div>
+        </section>
+        <aside class="prize-column red-column"><div class="column-heading" data-i18n="highPrizes">PREMI ROSSI</div><div class="prize-list" id="redPrizes"></div><div class="black-prize" id="blackPrize"><span>✦</span><b data-i18n="blackParcel">PACCO NERO</b></div></aside>
+      </div>
+    </section>
+
+    <section class="screen final-screen" id="finalScreen">
+      <div class="final-card"><div class="final-logo" id="finalLogo"></div><p class="eyebrow" data-i18n="gameComplete">PARTITA CONCLUSA</p><h1 data-i18n="yourResult">Il tuo risultato</h1><div class="final-amount" id="finalAmount">0 €</div><p class="final-message" id="finalMessage"></p><div class="final-details" id="finalDetails"></div><div class="final-actions"><button class="hardware-button play-button" id="playAgainBtn" data-i18n="playAgain">Gioca ancora</button><button class="hardware-button credits-button" id="finalHomeBtn" data-i18n="backMenu">Torna al menu</button></div></div>
+    </section>
+  </main>
+  </div>
+
+  <div class="modal-backdrop" id="rulesModal" data-backdrop-close aria-hidden="true"><section class="document-folder" role="dialog" aria-modal="true" aria-labelledby="rulesTitle"><div class="folder-tabs"><button class="folder-tab active" data-tab="how" data-i18n="ruleHow">Svolgimento</button><button class="folder-tab" data-tab="host" data-i18n="ruleHost">Il Conduttore</button><button class="folder-tab" data-tab="doctor" data-i18n="ruleDoctor">Il Dottore</button><button class="folder-tab" data-tab="offer" data-i18n="ruleOffer">Offerta e Cambio</button><button class="folder-tab" data-tab="black" data-i18n="ruleBlack">Pacco Nero</button><button class="folder-tab" data-tab="lucky" data-i18n="ruleLucky">Regione Fortunata</button></div><button class="rules-close" id="rulesClose" aria-label="Chiudi regolamento">×</button><div class="document-sheet"><div class="paperclip"></div><p class="eyebrow" data-i18n="gameDossier">FASCICOLO DI GIOCO</p><h2 id="rulesTitle">Svolgimento</h2><div class="rule-content" id="ruleContent"></div></div></section></div>
+
+  <div class="modal-backdrop" id="historyModal" data-backdrop-close aria-hidden="true"><section class="history-card" role="dialog" aria-modal="true" aria-labelledby="historyTitle"><header class="modal-heading"><div><p class="eyebrow" data-i18n="historyKicker">ARCHIVIO DELLA PARTITA</p><h2 id="historyTitle" data-i18n="history">Offerte precedenti</h2></div><button class="history-close-x" id="historyCloseX" type="button" aria-label="Chiudi">×</button></header><div class="history-stats" id="historyStats"></div><section class="history-chart-wrap"><div class="history-chart-heading"><strong data-i18n="offerTrend">Andamento delle offerte</strong><span id="historyTrendSummary"></span></div><svg id="historyChart" class="history-chart" viewBox="0 0 720 190" role="img" aria-label="Andamento delle offerte del Dottore"><defs><linearGradient id="historyAreaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8b94f" stop-opacity=".42"/><stop offset="1" stop-color="#e8b94f" stop-opacity="0"/></linearGradient></defs><g class="chart-grid"><path d="M42 20H700M42 60H700M42 100H700M42 140H700M42 170H700"/></g><g id="historyChartPlot"></g></svg><p class="history-chart-empty hidden" id="historyChartEmpty" data-i18n="noOffers">Non ci sono ancora offerte da visualizzare.</p></section><div class="history-timeline" id="historyTimeline"></div><button class="gold-action" id="historyClose" data-i18n="close">Chiudi</button></section></div>
+
+  <div class="modal-backdrop" id="acceptModal" aria-hidden="true"><section class="decision-card" role="dialog" aria-modal="true"><p class="eyebrow" data-i18n="dealAccepted">OFFERTA ACCETTATA</p><h2 data-i18n="whatNext">Come vuoi proseguire?</h2><p data-i18n="acceptedExplain">La somma è tua. Puoi terminare qui oppure continuare per scoprire il contenuto del tuo pacco.</p><div class="stacked-actions"><button class="gold-action" id="cashOutBtn" data-i18n="cashOut">Incassa e termina</button><button class="outline-action" id="continueBtn" data-i18n="continueReveal">Continua e scopri il pacco</button></div></section></div>
+  <div class="modal-backdrop" id="confirmHomeModal" data-backdrop-close aria-hidden="true"><section class="decision-card confirm-home-card" role="dialog" aria-modal="true" aria-labelledby="confirmHomeTitle"><p class="eyebrow" data-i18n="confirmHomeKicker">CONFERMA</p><h2 id="confirmHomeTitle" data-i18n="confirmHomeTitle">Vuoi tornare alla Home?</h2><p data-i18n="confirmHomeMessage">La partita in corso verrà abbandonata.</p><div class="decision-actions confirm-home-actions"><button class="outline-action" id="confirmHomeCancel" data-i18n="confirmHomeCancel">Annulla</button><button class="gold-action" id="confirmHomeAccept" data-i18n="confirmHomeAccept">Torna alla Home</button></div></section></div>
+  <div class="modal-backdrop" id="finalChoiceModal" aria-hidden="true"><section class="decision-card" role="dialog" aria-modal="true"><p class="eyebrow" data-i18n="lastTwo">ULTIMA SCELTA</p><h2 data-i18n="finalQuestion">Come vuoi giocarti il finale?</h2><p id="finalChoiceHint"></p><div class="stacked-actions"><button class="gold-action" id="revealFinalBtn" data-i18n="openFinalTwo">Apri i 2 pacchi finali</button><button class="outline-action" id="luckyFinalBtn" data-i18n="tryLucky">Gioca alla Regione Fortunata</button></div></section></div>
+
+  <div class="cinema-overlay hidden" id="openingOverlay" aria-hidden="true"><div class="cinema-rays"></div><div class="opening-trio" id="openingTrio"></div><div class="opening-reward hidden" id="openingReward"><span id="openingRewardType">PREMIO</span><span class="opening-amount-shell"><strong id="openingRewardAmount">0 €</strong><span class="black-reward-sticker hidden" id="blackRewardSticker" aria-hidden="true"></span></span></div><div class="opening-caption" id="openingCaption"></div><button id="openingSkip" class="opening-skip">Continua</button></div>
+  <div class="cinema-overlay offer-cinema hidden" id="offerCinemaOverlay" aria-hidden="true"><div class="topdown-scene"><div class="topdown-phone">☎</div><div class="cheque-card" id="chequeCard"><span class="cheque-stamp">STUDIO</span><p id="chequeHeading">OFFERTA DEL DOTTORE</p><div class="cheque-amount" id="chequeAmount"></div><div class="cheque-security-line"></div></div><div class="fountain-pen" id="fountainPen"><svg viewBox="0 0 170 34" aria-hidden="true"><path d="M7 17 21 9 137 9 153 17 137 25 21 25Z" fill="#0e2d58" stroke="#c9a55b" stroke-width="1.3"/><path d="M22 10 126 10 135 17 126 24 22 24Z" fill="#173f75"/><path d="M33 10V24M120 10V24" stroke="#d7b76c" stroke-width="2"/><path d="M153 17 166 12 166 22Z" fill="#d7b76c"/><path d="M166 12 170 17 166 22Z" fill="#fff0b0"/><path d="M46 9V3Q46 1 51 1H62" fill="none" stroke="#e8c66d" stroke-width="2"/></svg></div></div><div class="pen-subtitle" id="penSubtitle"></div></div>
+  <div class="cinema-overlay shred-overlay hidden" id="shredOverlay" aria-hidden="true"><div class="shred-machine"><div class="machine-status"><i></i><i></i><b>SECURITY CUT</b></div><div class="shred-slot"></div><div class="shred-paper" id="shredPaper"></div><div class="shred-strips" id="shredStrips"></div></div></div>
+  <div class="cinema-overlay final-reveal-overlay hidden" id="finalRevealOverlay" aria-hidden="true"><div class="final-reveal-beams"></div><div class="final-pair" id="finalPair"></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
